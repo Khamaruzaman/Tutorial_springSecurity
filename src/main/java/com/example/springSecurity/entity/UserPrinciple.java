@@ -20,6 +20,7 @@ public class UserPrinciple implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return Collections.singleton(new SimpleGrantedAuthority("USER"));
+
 //        if (user.getRoles() == null || user.getRoles().trim().isEmpty()) {
 //            return List.of(new SimpleGrantedAuthority("USER"));
 //        }
