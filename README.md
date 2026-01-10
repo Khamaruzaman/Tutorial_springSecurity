@@ -4,7 +4,7 @@ This is a small Spring Boot project that demonstrates using Spring Security with
 
 ## Project overview
 
-- Technology: Spring Boot, Spring Security, Spring Data JPA (H2/other), jjwt (io.jsonwebtoken) for JWT handling.
+- Technology: Spring Boot, Spring Security, Spring Data JPA (Postgres), jjwt (io.jsonwebtoken) for JWT handling.
 - Purpose: show how to issue JWTs at login, validate them with a filter (`JWTFilter`), and protect endpoints with a stateless security configuration (`SecurityConfig`).
 
 ## Security architecture (high-level)
@@ -70,9 +70,9 @@ Relevant files:
 3. Client sends the token in the `Authorization: Bearer <token>` header for subsequent requests.
 4. `JWTFilter` extracts the token, validates it via `JWTService.validateToken`, loads the user via `MyUserDetailsService`, and sets the `SecurityContext` for the request.
 
-## Token details (based on current code)
+## Token details
 
-- Signing key: the current `JWTService` generates a random HMAC key at application startup and stores it in-memory (Base64-encoded). This means tokens will only be valid for the current JVM instance (they become invalid after restart).
+- Signing key: the `JWTService` gets the stable secrete from the environment to create the key. If secrete is mot found, it generates a random HMAC key at application startup and stores it in-memory (Base64-encoded). This means tokens will only be valid for the current JVM instance (they become invalid after restart).
 - Expiration: tokens are currently set to expire after 1 hour (see `JWTService` code: `expiration = now + 1000L * 60 * 60`).
 
 Security note: For a real application, do NOT generate an ephemeral key at startup. Instead, provide a stable secret via environment variable or a keystore so tokens remain valid across restarts and can be rotated securely.
@@ -124,13 +124,12 @@ curl -H "Authorization: Bearer <TOKEN>" http://localhost:8080/student
 ## Troubleshooting
 
 - Invalid or expired token: tokens expire after 1 hour. Re-login to obtain a new token.
-- Token invalid after restart: the current implementation generates a random secret at startup; tokens issued before a restart will fail validation.
+- Token invalid after restart: if stable secrete is not provided, it will generates a random secret at startup; tokens issued before a restart will fail validation.
 - 401 from protected endpoints: ensure the `Authorization` header is present and the token is valid.
 - CORS: if calling from a browser-based client, configure CORS in `SecurityConfig`.
 
 ## Next steps / recommended improvements
 
-- Move JWT signing secret out of memory and into environment variables or a secrets manager. Example: read `JWT_SECRET` from env and use it in `JWTService`.
 - Add refresh tokens and revocation/blacklist if you need immediate logout/invalidations.
 - Return a structured JSON response for `/login` (e.g., token, tokenType, expiresIn) rather than a raw string.
 - Add API documentation (Swagger/OpenAPI).
@@ -143,6 +142,4 @@ curl -H "Authorization: Bearer <TOKEN>" http://localhost:8080/student
 - `JWTService.java` — token generation and validation logic (update this before production use).
 
 ---
-
-If you want, I can: fix `JWTService` to use a stable secret from environment variables, correct any jjwt API issues, and run a quick compile check. Tell me whether you want me to (A) only update README further, or (B) update/fix `JWTService` now.  
 
