@@ -5,7 +5,9 @@ import com.example.springSecurity.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 public class UserController {
@@ -24,7 +26,14 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody User user) {
-        return userService.varifyUser(user);
+    public Map<?, ?> login(@RequestBody User user) {
+        Map<String,String> jwtResponse = new HashMap<>();
+
+        jwtResponse.put("token", userService.varifyUser(user));
+        jwtResponse.put("username", user.getUsername());
+        jwtResponse.put("type", "Bearer");
+
+        System.out.println(jwtResponse);
+        return jwtResponse;
     }
 }

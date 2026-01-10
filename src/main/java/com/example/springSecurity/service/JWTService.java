@@ -48,12 +48,15 @@ public class JWTService {
     public String generateToken(String username) {
         HashMap<String, Object> claims = new HashMap<>();
 
+        long now = System.currentTimeMillis();
+        long expirationTime = now + 1000 * 60 * 60 * 10; // 10 hours
+
         return Jwts.builder()
                 .claims()
                 .add(claims)
                 .subject(username)
-                .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + 1000L * 60 * 60))
+                .issuedAt(new Date(now))
+                .expiration(new Date(expirationTime))
                 .and()
                 .signWith(getKey())
                 .compact();

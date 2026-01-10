@@ -38,8 +38,6 @@ public class JWTFilter extends OncePerRequestFilter {
         }
 
         if(username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            // Here you would typically load user details and set authentication in the context
-            // For example:
              UserDetails userDetails = applicationContext.getBean(MyUserDetailsService.class).loadUserByUsername(username);
              if(jwtService.validateToken(token, userDetails)) {
                  UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());

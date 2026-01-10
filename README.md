@@ -44,7 +44,7 @@ Relevant files:
     "username": "alice",
     "password": "secret"
   }
-- Response: a JWT string (in this project the controller returns the raw token string).
+- Response: JSON response with JWT token
 
 3. Get students (protected)
 
@@ -73,7 +73,7 @@ Relevant files:
 ## Token details
 
 - Signing key: the `JWTService` gets the stable secrete from the environment to create the key. If secrete is mot found, it generates a random HMAC key at application startup and stores it in-memory (Base64-encoded). This means tokens will only be valid for the current JVM instance (they become invalid after restart).
-- Expiration: tokens are currently set to expire after 1 hour (see `JWTService` code: `expiration = now + 1000L * 60 * 60`).
+- Expiration: tokens are currently set to expire after 10 hour (see `JWTService` code: `expiration = now + 1000L * 60 * 60 * 10`).
 
 Security note: For a real application, do NOT generate an ephemeral key at startup. Instead, provide a stable secret via environment variable or a keystore so tokens remain valid across restarts and can be rotated securely.
 
@@ -123,7 +123,7 @@ curl -H "Authorization: Bearer <TOKEN>" http://localhost:8080/student
 
 ## Troubleshooting
 
-- Invalid or expired token: tokens expire after 1 hour. Re-login to obtain a new token.
+- Invalid or expired token: tokens expire after 10 hour. Re-login to obtain a new token.
 - Token invalid after restart: if stable secrete is not provided, it will generates a random secret at startup; tokens issued before a restart will fail validation.
 - 401 from protected endpoints: ensure the `Authorization` header is present and the token is valid.
 - CORS: if calling from a browser-based client, configure CORS in `SecurityConfig`.
@@ -131,7 +131,6 @@ curl -H "Authorization: Bearer <TOKEN>" http://localhost:8080/student
 ## Next steps / recommended improvements
 
 - Add refresh tokens and revocation/blacklist if you need immediate logout/invalidations.
-- Return a structured JSON response for `/login` (e.g., token, tokenType, expiresIn) rather than a raw string.
 - Add API documentation (Swagger/OpenAPI).
 - Add integration tests for authentication flows.
 
@@ -141,5 +140,4 @@ curl -H "Authorization: Bearer <TOKEN>" http://localhost:8080/student
 - `JWTFilter.java` — extracts the token and validates it for every request.
 - `JWTService.java` — token generation and validation logic (update this before production use).
 
----
 
