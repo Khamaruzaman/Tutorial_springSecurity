@@ -40,4 +40,8 @@ public class UserService {
         );
         return authentication.isAuthenticated() ? jwtService.generateToken(user.getUsername()) : "Authentication Failed";
     }
+
+    public List<String> getAllUsernames() {
+        return userRepo.findAll().stream().map(User::getUsername).toList();
+    }
 }

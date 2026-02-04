@@ -21,12 +21,14 @@ public class UserController {
     }
 
     @GetMapping("/register")
-    public List<User> getUsers() {
-        return userService.getAllUsers();
+    public Map<String, List<String>> getUsers() {
+        Map<String, List<String>> usernameList = new HashMap<>();
+        usernameList.put("users", userService.getAllUsernames());
+        return usernameList;
     }
 
     @PostMapping("/login")
-    public Map<?, ?> login(@RequestBody User user) {
+    public Map<String, String> login(@RequestBody User user) {
         Map<String,String> jwtResponse = new HashMap<>();
 
         jwtResponse.put("token", userService.varifyUser(user));
