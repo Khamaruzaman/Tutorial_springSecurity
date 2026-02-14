@@ -28,6 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<logback.version>1.5.27</logback.version>
+		<assertj.version>3.27.7</assertj.version>
 	</properties>
 	<dependencies>
 		<dependency>
